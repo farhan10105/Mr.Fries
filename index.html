@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mr. Fries</title>
+  <meta name="description" content="Mr. Fries — Fries shop. Order via WhatsApp."/>
+  <style>
+    :root{
+      --accent:#ff7f50;
+      --accent-dark:#e5673f;
+      --bg:#fff8f0;
+      --card:#ffe5b4;
+      --muted:#555;
+      --radius:12px;
+      font-size:16px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background:var(--bg);
+      color:#222;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    header{
+      background:linear-gradient(90deg,var(--accent),#ffb86b);
+      color:white;
+      padding:1rem;
+      text-align:center;
+      position:sticky;
+      top:0;
+    }
+    header h1{margin:0; font-size:1.6rem; letter-spacing:0.5px}
+    header p{margin:0.25rem 0; font-size:0.95rem}
+
+    .container{max-width:980px;margin:1rem auto;padding:0 1rem;}
+    .row{display:flex;gap:1rem;flex-wrap:wrap}
+    .card{
+      background:var(--card);
+      padding:1rem;
+      border-radius:var(--radius);
+      box-shadow:0 4px 12px rgba(0,0,0,0.06);
+      flex:1 1 300px;
+    }
+
+    .menu-list{list-style:none;padding:0;margin:0}
+    .menu-item{display:flex;align-items:center;justify-content:space-between;padding:0.6rem;border-radius:10px;margin:0.5rem 0;background:rgba(255,255,255,0.4)}
+    .menu-item .left{display:flex;gap:0.75rem;align-items:center}
+    .price{font-weight:700}
+    .qty{width:70px;padding:6px;border-radius:8px;border:1px solid rgba(0,0,0,0.12);text-align:center}
+
+    .btn{
+      display:inline-block;padding:0.6rem 0.9rem;border-radius:10px;
+      text-decoration:none;border:0;cursor:pointer;font-weight:700;
+      background:var(--accent);color:white;
+    }
+    .btn.secondary{background:#fff;border:1px solid rgba(0,0,0,0.08);color:var(--muted)}
+    .btn.warn{background:#f45d4d}
+
+    footer{margin:2rem 0;text-align:center;color:var(--muted)}
+
+    /* admin links */
+    .top-actions{display:flex;justify-content:center;gap:0.5rem;margin-top:0.7rem}
+    .small{font-size:0.9rem;color:var(--muted)}
+
+    /* order box */
+    .order-box{padding:0.8rem;border-radius:10px;background:rgba(255,255,255,0.6);margin-top:0.6rem}
+    .field{margin:0.5rem 0;display:flex;gap:0.5rem;align-items:center}
+    .field input[type="text"], .field input[type="number"]{
+      padding:0.5rem;border-radius:8px;border:1px solid rgba(0,0,0,0.12);flex:1
+    }
+
+    /* admin panel */
+    #admin-panel{display:none}
+    .admin-row{display:flex;gap:0.6rem;flex-wrap:wrap}
+    .admin-row > div{flex:1 1 220px}
+
+    .quiet{font-size:0.85rem;color:var(--muted)}
+
+    /* responsive */
+    @media (max-width:600px){
+      header h1{font-size:1.3rem}
+      .qty{width:56px}
+    }
+
+    /* remove button small */
+    .remove-btn{background:#ff6b6b;border-radius:6px;padding:6px 8px;color:white;border:0;cursor:pointer;margin-left:8px}
+    .edit-input{width:110px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="shop-name">🍟 Mr. Fries</h1>
+    <p id="shop-location">Small D Ground near Donner</p>
+    <p id="shop-phone">Phone: <a id="phone-link" href="tel:03018655584" style="color:white;text-decoration:underline">03018655584</a> — Owner: <span id="shop-owner">Abdul Rehman</span></p>
+    <div class="top-actions">
+      <button class="btn" id="view-site-btn">View Site</button>
+      <button class="btn secondary" id="open-admin-btn">Admin</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Main Site View -->
+    <div id="site-view">
+      <div class="row">
+        <div class="card">
+          <h2>Menu</h2>
+          <ul id="menu-list" class="menu-list">
+            <!-- items inserted by JS -->
+          </ul>
+
+          <div class="order-box">
+            <div class="field">
+              <label style="min-width:92px"><strong>Your name</strong></label>
+              <input id="buyer-name" type="text" placeholder="Your name (optional)">
+            </div>
+            <div class="field">
+              <label style="min-width:92px"><strong>Delivery / Pickup</strong></label>
+              <input id="buyer-location" type="text" placeholder="Your address or note">
+            </div>
+            <div class="field" style="justify-content:space-between;align-items:center">
+              <div>
+                <div class="small">Subtotal: Rs. <span id="subtotal">0</span></div>
+                <div class="small">Discount: Rs. <span id="discount-amt">0</span></div>
+                <div style="font-weight:800;margin-top:4px">Total: Rs. <span id="total-amt">0</span></div>
+                <div class="quiet" id="discount-text" style="margin-top:6px"></div>
+              </div>
+              <div style="text-align:center">
+                <button class="btn" id="whatsapp-order">Order on WhatsApp</button>
+                <div class="small" style="margin-top:8px">Orders will be sent to WhatsApp</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="card">
+          <h3>About</h3>
+          <p class="small">Owner: <span id="about-owner">Abdul Rehman</span></p>
+          <p class="small">Phone: <a id="about-phone-link" href="tel:03018655584">03018655584</a></p>
+          <h4 style="margin-top:1rem">Discount Package</h4>
+          <p id="discount-package" class="small">Order of Rs.1500 or more — 20% discount</p>
+
+          <h4 style="margin-top:1rem">Quick actions</h4>
+          <p><a id="wa-quick" class="btn" href="#">Message on WhatsApp</a></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="admin-panel" class="card">
+      <h2>Admin Panel</h2>
+      <div class="admin-row">
+        <div>
+          <label class="quiet">Shop name</label>
+          <input id="admin-name" type="text" />
+        </div>
+        <div>
+          <label class="quiet">Location (display)</label>
+          <input id="admin-location" type="text" />
+        </div>
+        <div>
+          <label class="quiet">Phone (shop)</label>
+          <input id="admin-phone" type="text" />
+        </div>
+        <div>
+          <label class="quiet">Owner name</label>
+          <input id="admin-owner" type="text" />
+        </div>
+      </div>
+
+      <div style="margin-top:0.8rem">
+        <label class="quiet">Discount threshold (Rs.)</label>
+        <div class="admin-row">
+          <div><input id="admin-discount-threshold" type="number" /></div>
+          <div><label class="quiet">Discount %</label><input id="admin-discount-percent" type="number" /></div>
+        </div>
+      </div>
+
+      <hr style="margin:1rem 0">
+
+      <h3>Menu Manager</h3>
+      <div id="admin-menu-list">
+        <!-- admin menu entries -->
+      </div>
+
+      <div style="margin-top:0.6rem">
+        <h4>Add New Item</h4>
+        <div class="admin-row">
+          <div><input id="new-item-name" placeholder="Item name" type="text"></div>
+          <div><input id="new-item-price" placeholder="Price (Rs)" type="number"></div>
+          <div><button class="btn" id="add-item-btn">Add Item</button></div>
+        </div>
+      </div>
+
+      <div style="margin-top:1rem;display:flex;gap:8px">
+        <button class="btn" id="save-admin">Save Settings</button>
+        <button class="btn secondary" id="reset-defaults">Reset to Defaults</button>
+        <button class="btn warn" id="close-admin">Close Admin</button>
+      </div>
+
+      <p class="quiet" style="margin-top:0.8rem">Note: This admin edits data locally in your browser (localStorage). To keep changes on another device, open this repo on that device's browser and edit there, or implement a backend later.</p>
+    </div>
+
+    <footer>
+      <div class="small">&copy; <span id="year"></span> <span id="foot-name">Mr. Fries</span> — All rights reserved.</div>
+    </footer>
+  </div>
+
+  <script>
+    /* ---------- Default data ---------- */
+    const DEFAULT_DATA = {
+      shop: {
+        name: "Mr. Fries",
+        location: "Small D Ground near Donner",
+        phone: "03018655584",
+        owner: "Abdul Rehman",
+        discountThreshold: 1500,
+        discountPercent: 20
+      },
+      menu: [
+        { name: "Masala Fries" (full plate), price: 250 },
+        { name: "Masala Fries" (half plate), price: 150 },
+        { name: "Masala Fries" (full plate), price: 300 },
+        { name: "Masala Fries" (half plate), price: 150 },
+        { name: "Samosi (Aloo wali)", price: 15 },
+        { name: "Samosi (Chicken wali)", price: 30 },
+        { name: "Baysan Fries", price: 150 }
+      ]
+    };
+
+    /* ---------- Storage helpers ---------- */
+    function loadData(){
+      try {
+        const raw = localStorage.getItem("mrfries_data");
+        if(!raw) { localStorage.setItem("mrfries_data", JSON.stringify(DEFAULT_DATA)); return structuredClone(DEFAULT_DATA); }
+        const parsed = JSON.parse(raw);
+        // in case older structure, fill missing
+        parsed.shop = parsed.shop || DEFAULT_DATA.shop;
+        parsed.menu = parsed.menu || DEFAULT_DATA.menu;
+        return parsed;
+      } catch(e){
+        console.error("loadData error",e);
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+    function saveData(data){
+      localStorage.setItem("mrfries_data", JSON.stringify(data));
+    }
+
+    /* ---------- UI render & actions ---------- */
+    let DATA = loadData();
+
+    function updateHeader(){
+      document.getElementById("shop-name").textContent = "🍟 " + DATA.shop.name;
+      document.getElementById("shop-location").textContent = DATA.shop.location;
+      document.getElementById("shop-owner").textContent = DATA.shop.owner;
+      document.getElementById("about-owner").textContent = DATA.shop.owner;
+      document.getElementById("shop-phone").querySelector("#phone-link")?.setAttribute('href', "tel:" + DATA.shop.phone);
+      document.getElementById("shop-phone").innerHTML = 'Phone: <a id="phone-link" href="tel:'+ DATA.shop.phone +'" style="color:white;text-decoration:underline">' + DATA.shop.phone + '</a> — Owner: <span id="shop-owner">'+ DATA.shop.owner +'</span>';
+      document.getElementById("about-phone-link").setAttribute('href', "tel:" + DATA.shop.phone);
+      document.getElementById("about-phone-link").textContent = DATA.shop.phone;
+      document.getElementById("discount-package").textContent = `Order of Rs.${DATA.shop.discountThreshold} or more — ${DATA.shop.discountPercent}% discount`;
+      document.getElementById("discount-text").textContent = `Orders of Rs.${DATA.shop.discountThreshold} or more get ${DATA.shop.discountPercent}% off.`;
+      document.getElementById("foot-name").textContent = DATA.shop.name;
+      document.getElementById("year").textContent = new Date().getFullYear();
+      // quick wa link
+      const waQuick = document.getElementById("wa-quick");
+      waQuick.setAttribute('href', buildWhatsAppLinkSimple(DATA.shop.phone, "Hello! I want to ask about " + DATA.shop.name));
+    }
+
+    function renderMenu(){
+      const list = document.getElementById("menu-list");
+      list.innerHTML = "";
+      DATA.menu.forEach((item, idx) => {
+        const li = document.createElement("li");
+        li.className = "menu-item";
+        li.innerHTML = `
+          <div class="left">
+            <div style="font-weight:700">${item.name}</div>
+            <div class="small" style="color:var(--muted);margin-left:6px">Rs. <span class="price">${item.price}</span></div>
+          </div>
+          <div style="display:flex;align-items:center">
+            <input class="qty" data-idx="${idx}" type="number" min="0" value="0" />
+          </div>
+        `;
+        list.appendChild(li);
+      });
+
+      // attach qty listeners
+      document.querySelectorAll(".qty").forEach(inp=>{
+        inp.addEventListener('input', updateTotals);
+      });
+      updateTotals();
+    }
+
+    function renderAdminMenu(){
+      const adminList = document.getElementById("admin-menu-list");
+      adminList.innerHTML = "";
+      DATA.menu.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.style.display="flex";
+        row.style.alignItems="center";
+        row.style.gap="8px";
+        row.style.margin="6px 0";
+        row.innerHTML = `
+          <input class="edit-input" data-edit-idx="${idx}" data-field="name" value="${escapeHtml(item.name)}" />
+          <input style="width:90px" data-edit-idx="${idx}" data-field="price" type="number" value="${item.price}" />
+          <button class="btn" data-save-idx="${idx}">Save</button>
+          <button class="remove-btn" data-remove-idx="${idx}">Remove</button>
+        `;
+        adminList.appendChild(row);
+      });
+
+      // edit handlers
+      adminList.querySelectorAll('[data-save-idx]').forEach(btn=>{
+        btn.addEventListener('click', (e)=>{
+          const idx = +e.target.getAttribute('data-save-idx');
+          const nameInput = adminList.querySelector(`[data-edit-idx="${idx}"][data-field="name"]`);
+          const priceInput = adminList.querySelector(`[data-edit-idx="${idx}"][data-field="price"]`);
+          const newName = nameInput.value.trim() || "Item";
+          const newPrice = Number(priceInput.value) || 0;
+          DATA.menu[idx].name = newName;
+          DATA.menu[idx].price = newPrice;
+          saveData(DATA);
+          renderMenu();
+          renderAdminMenu();
+          updateHeader();
+        });
+      });
+
+      adminList.querySelectorAll('[data-remove-idx]').forEach(btn=>{
+        btn.addEventListener('click', (e)=>{
+          const idx = +e.target.getAttribute('data-remove-idx');
+          if(confirm("Remove '"+DATA.menu[idx].name+"' from menu?")){
+            DATA.menu.splice(idx,1);
+            saveData(DATA);
+            renderMenu();
+            renderAdminMenu();
+          }
+        });
+      });
+    }
+
+    function addItemFromAdmin(){
+      const name = document.getElementById("new-item-name").value.trim();
+      const price = Number(document.getElementById("new-item-price").value);
+      if(!name || !price){ alert("Please enter item name and price"); return; }
+      DATA.menu.push({ name, price });
+      saveData(DATA);
+      document.getElementById("new-item-name").value="";
+      document.getElementById("new-item-price").value="";
+      renderMenu();
+      renderAdminMenu();
+    }
+
+    function updateTotals(){
+      const qtyInputs = document.querySelectorAll(".qty");
+      let subtotal = 0;
+      qtyInputs.forEach(inp=>{
+        const idx = +inp.getAttribute('data-idx');
+        const q = Number(inp.value) || 0;
+        subtotal += q * (DATA.menu[idx].price || 0);
+      });
+      const threshold = Number(DATA.shop.discountThreshold) || 0;
+      const percent = Number(DATA.shop.discountPercent) || 0;
+      let discountAmt = 0;
+      if(subtotal >= threshold && threshold > 0){
+        discountAmt = Math.round(subtotal * (percent/100));
+      }
+      const total = subtotal - discountAmt;
+      document.getElementById("subtotal").textContent = subtotal;
+      document.getElementById("discount-amt").textContent = discountAmt;
+      document.getElementById("total-amt").textContent = total;
+    }
+
+    /* ---------- whatsapp/message composition ---------- */
+    function getOrderDetails(){
+      const qtyInputs = document.querySelectorAll(".qty");
+      const items = [];
+      qtyInputs.forEach(inp=>{
+        const idx = +inp.getAttribute('data-idx');
+        const q = Number(inp.value) || 0;
+        if(q>0){
+          items.push({ name: DATA.menu[idx].name, qty: q, price: DATA.menu[idx].price });
+        }
+      });
+      return items;
+    }
+
+    function formatPhoneForWhatsApp(rawPhone){
+      // remove non-digits
+      const digits = (rawPhone || "").toString().replace(/\D/g,'');
+      if(!digits) return "";
+      if(digits.length === 10 && digits.startsWith("3")) return "92"+digits;        // 301xxxxxxx -> 92301...
+      if(digits.length === 11 && digits.startsWith("0")) return "92"+digits.slice(1); // 0301xxxxxxx -> 92301...
+      if(digits.length === 12 && digits.startsWith("92")) return digits;           // 92301...
+      if(digits.length === 13 && digits.startsWith("092")) return digits.slice(1);
+      // fallback
+      return digits;
+    }
+
+    function buildWhatsAppLinkSimple(phone, text){
+      const to = formatPhoneForWhatsApp(phone);
+      if(!to) return "#";
+      return "https://wa.me/" + to + "?text=" + encodeURIComponent(text);
+    }
+
+    function orderOnWhatsApp(){
+      const items = getOrderDetails();
+      if(items.length === 0){ alert("Please choose at least one item and quantity before ordering."); return; }
+      const buyerName = document.getElementById("buyer-name").value.trim();
+      const buyerLoc = document.getElementById("buyer-location").value.trim();
+      let subtotal = 0;
+      let lines = [];
+      items.forEach(it=>{
+        const sum = it.qty * it.price;
+        subtotal += sum;
+        lines.push(`${it.name} x${it.qty} = Rs.${sum}`);
+      });
+      const threshold = Number(DATA.shop.discountThreshold)||0;
+      const percent = Number(DATA.shop.discountPercent)||0;
+      let discountAmt = 0;
+      if(subtotal >= threshold && threshold > 0){ discountAmt = Math.round(subtotal * (percent/100)); }
+      const total = subtotal - discountAmt;
+
+      let msg = `Hello ${DATA.shop.name}!\nI would like to place an order:\n\n`;
+      msg += lines.join("\n") + "\n\n";
+      msg += `Subtotal: Rs.${subtotal}\nDiscount: Rs.${discountAmt}\nTotal: Rs.${total}\n\n`;
+      if(buyerName) msg += `Name: ${buyerName}\n`;
+      if(buyerLoc) msg += `Address/Note: ${buyerLoc}\n`;
+      msg += `\nPlease confirm. Thank you!`;
+
+      const wa = buildWhatsAppLinkSimple(DATA.shop.phone, msg);
+      // open in new tab
+      window.open(wa, "_blank");
+    }
+
+    /* ---------- admin UI actions ---------- */
+    function openAdmin(){
+      document.getElementById("site-view").style.display="none";
+      document.getElementById("admin-panel").style.display="block";
+      // fill admin inputs
+      document.getElementById("admin-name").value = DATA.shop.name;
+      document.getElementById("admin-location").value = DATA.shop.location;
+      document.getElementById("admin-phone").value = DATA.shop.phone;
+      document.getElementById("admin-owner").value = DATA.shop.owner;
+      document.getElementById("admin-discount-threshold").value = DATA.shop.discountThreshold;
+      document.getElementById("admin-discount-percent").value = DATA.shop.discountPercent;
+      renderAdminMenu();
+    }
+    function closeAdmin(){
+      document.getElementById("admin-panel").style.display="none";
+      document.getElementById("site-view").style.display="block";
+    }
+
+    function saveAdminSettings(){
+      DATA.shop.name = document.getElementById("admin-name").value.trim() || DATA.shop.name;
+      DATA.shop.location = document.getElementById("admin-location").value.trim() || DATA.shop.location;
+      DATA.shop.phone = document.getElementById("admin-phone").value.trim() || DATA.shop.phone;
+      DATA.shop.owner = document.getElementById("admin-owner").value.trim() || DATA.shop.owner;
+      DATA.shop.discountThreshold = Number(document.getElementById("admin-discount-threshold").value) || DATA.shop.discountThreshold;
+      DATA.shop.discountPercent = Number(document.getElementById("admin-discount-percent").value) || DATA.shop.discountPercent;
+      saveData(DATA);
+      updateHeader();
+      renderMenu();
+      alert("Settings saved locally (in your browser).");
+    }
+
+    function resetDefaults(){
+      if(confirm("Reset to defaults? This will overwrite local changes.")){
+        DATA = structuredClone(DEFAULT_DATA);
+        saveData(DATA);
+        updateHeader();
+        renderMenu();
+        renderAdminMenu();
+      }
+    }
+
+    /* ---------- helpers ---------- */
+    function escapeHtml(s){ return (s+"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+    /* ---------- init ---------- */
+    function init(){
+      updateHeader();
+      renderMenu();
+
+      // buttons
+      document.getElementById("open-admin-btn").addEventListener('click', openAdmin);
+      document.getElementById("close-admin").addEventListener('click', closeAdmin);
+      document.getElementById("save-admin").addEventListener('click', saveAdminSettings);
+      document.getElementById("add-item-btn").addEventListener('click', addItemFromAdmin);
+      document.getElementById("reset-defaults").addEventListener('click', resetDefaults);
+      document.getElementById("whatsapp-order").addEventListener('click', orderOnWhatsApp);
+      document.getElementById("view-site-btn").addEventListener('click', ()=>{
+        closeAdmin();
+        window.scrollTo({top:0,behavior:'smooth'});
+      });
+
+      // quick link on header
+      document.getElementById("wa-quick").addEventListener('click', (e)=>{
+        // allow link default
+      });
+
+      // save ADMIN edits on Enter (optional)
+      document.addEventListener('keydown', (e)=>{
+        if(e.key === 'Enter' && document.getElementById("admin-panel").style.display === 'block'){
+          // save admin
+          saveAdminSettings();
+        }
+      });
+
+      // ensure totals update when JS questions change (e.g. after admin edits)
+      // observe menu container for changes and reattach qty listeners
+      const observer = new MutationObserver(()=>{ document.querySelectorAll(".qty").forEach(i=>i.addEventListener('input', updateTotals)); });
+      observer.observe(document.getElementById("menu-list"), {childList:true, subtree:true});
+    }
+
+    // run
+    window.addEventListener('load', init);
+  </script>
+</body>
+</html>
